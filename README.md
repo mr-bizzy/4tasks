@@ -4,6 +4,8 @@ A private to-do and reminder app for Android that works with
 [4Dictate](https://mr-biz.uk/): say "remind me tomorrow at 3 to get back to Sandra about her
 reservation" and it is a task, with its due time and reminder.
 
+<a href="https://play.google.com/store/apps/details?id=uk.mr_biz.fourtasks&referrer=utm_source%3Dgithub%26utm_medium%3Dreadme%26utm_campaign%3D4tasks"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
+
 - **No account with us.** Your tasks stay on your phone. Optional **CalDAV sync** goes only to the
   server you enter, over https; self-signed certificates are behind an Advanced switch, off by
   default, and a certificate for the wrong hostname is always refused. Sync passwords are stored
