@@ -120,7 +120,7 @@ fun WelcomeScreenLayout(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_round_icon),
-                                contentDescription = stringResource(Res.string.tasks_org),
+                                contentDescription = "4Tasks", // not "Tasks.org": this is 4Tasks (owner, 2026-12-08)
                                 tint = Color.Unspecified,
                                 modifier = iconModifier.size(120.dp)
                             )
@@ -149,7 +149,7 @@ fun WelcomeScreenLayout(
                         Spacer(modifier = Modifier.weight(1f))
                         Icon(
                             painter = painterResource(Res.drawable.ic_round_icon),
-                            contentDescription = stringResource(Res.string.tasks_org),
+                            contentDescription = "4Tasks", // not "Tasks.org": this is 4Tasks (owner, 2026-12-08)
                             tint = Color.Unspecified,
                             modifier = iconModifier.size(152.dp)
                         )

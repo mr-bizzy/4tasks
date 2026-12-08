@@ -87,6 +87,8 @@ class LocalAccount : Fragment() {
                 },
                 onNavigateBack = navigateBack,
                 onDiscardDialogChange = { showDiscardDialog = it },
+                // The row leads to PurchaseActivity, which no manifest declares: tapping it stopped the app.
+                showMigrate = false,
             )
         }
     }

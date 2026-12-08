@@ -91,6 +91,7 @@ fun AboutScreen(
                 PreferenceRow(
                     title = stringResource(R.string.about_based_on),
                     summary = stringResource(R.string.about_based_on_summary),
+                    summaryMaxLines = 8, // the whole notice, not its first two lines (309 b)
                     onClick = onTasksOrgSource,
                 )
             }

@@ -62,6 +62,27 @@ class Backups : Fragment() {
         }
     }
 
+    /**
+     * The default backup folder is the app's own, which Android's file picker cannot open, so the
+     * daily backups made with default settings could not be chosen for a restore (309 c). They are
+     * listed here, newest first; the picker stays, for a file kept anywhere else.
+     */
+    private fun importBackup() {
+        val picker = { importPickerLauncher.launch(FileHelper.newFilePickerIntent(activity, viewModel.backupDirectory)) }
+        val own = ownBackups(viewModel.backupDirectory)
+        if (own.isEmpty()) return picker()
+        val names = own.map { it.name } + getString(R.string.import_backup_other_file)
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(R.string.import_backup_choose)
+            .setItems(names.toTypedArray()) { _, which ->
+                if (which == own.size) picker()
+                else ImportTasksDialog.newImportTasksDialog(android.net.Uri.fromFile(own[which]))
+                    .show(parentFragmentManager, FRAG_TAG_IMPORT_TASKS)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private val driveLauncher = registerForActivityResult(StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             preferencesViewModel.updateDriveBackup()
@@ -121,9 +142,7 @@ class Backups : Fragment() {
                 },
                 onImportBackup = {
                     viewModel.logEvent("import_backup")
-                    importPickerLauncher.launch(
-                        FileHelper.newFilePickerIntent(activity, viewModel.backupDirectory),
-                    )
+                    importBackup()
                 },
                 onBackupsEnabled = { viewModel.updateBackupsEnabled(it) },
                 onIgnoreWarnings = { enabled ->
@@ -159,4 +178,12 @@ class Backups : Fragment() {
             Intent(context, DriveLoginActivity::class.java),
         )
     }
+}
+
+/** The backup files in [directory] when it is a plain folder the app can read itself: newest first, 20 at most. */
+internal fun ownBackups(directory: android.net.Uri?): List<java.io.File> {
+    if (directory?.scheme != android.content.ContentResolver.SCHEME_FILE) return emptyList()
+    val files = runCatching { java.io.File(directory.path ?: return emptyList()).listFiles() }.getOrNull() ?: return emptyList()
+    return files.filter { it.isFile && it.name.endsWith(".json", ignoreCase = true) }
+        .sortedByDescending { it.lastModified() }.take(20)
 }
