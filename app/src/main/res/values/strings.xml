@@ -292,6 +292,8 @@ File %1$s contained %2$s.\n\n
   <string name="banner_app_updated_description">4Tasks was just updated to %s. Would you like to see the release notes?</string>
   <string name="whats_new">What\'s New</string>
   <string name="invalid_backup_file">Invalid backup file</string>
+  <string name="import_backup_choose">Choose a backup</string>
+  <string name="import_backup_other_file">Choose another file…</string>
   <string name="name_your_price">Name your price</string>
   <string name="expand_subtasks">Expand subtasks</string>
   <string name="collapse_subtasks">Collapse subtasks</string>
@@ -453,7 +455,7 @@ File %1$s contained %2$s.\n\n
   <string name="about_connected_apps">Apps allowed to use 4Tasks</string>
   <string name="about_connected_apps_summary">Which apps may use 4Tasks, what they may do, and the call log</string>
   <string name="about_based_on">Based on Tasks.org</string>
-  <string name="about_based_on_summary">4Tasks is a modified version of Tasks.org, free software from Todoroo (Astrid) and the Tasks.org contributors. Open the original source code.</string>
+  <string name="about_based_on_summary">4Tasks is a modified version of Tasks.org, free software from Todoroo (Astrid) and the Tasks.org contributors. It is a separate app, not made or supported by the Tasks.org project. Open the original source code.</string>
   <string name="about_open_source">Open source</string>
   <string name="about_source_code">4Tasks source code</string>
   <string name="about_source_code_summary">Free software under the GNU General Public Licence v3</string>
