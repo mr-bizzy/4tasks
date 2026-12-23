@@ -1,6 +1,18 @@
--dontobfuscate
+# Obfuscation is on, and there is no blanket keep of org.tasks (Play's code-optimisation threshold, 0.1.20).
+# What the manifest and the layouts name, Room, Hilt, WorkManager and kotlinx.serialization is kept by the
+# rules aapt2 and those libraries ship; only what those rules cannot see is listed here.
 
--keep class org.tasks.** { *; }
+# Android writes a Parcelable's class name into intents that outlive the process, and an update of the app:
+# the widget's filter button, the notifications. A name that changed would not unparcel.
+-keepnames class org.tasks.** implements android.os.Parcelable
+
+# The class name of an error is part of what the app says: "<name>: detail" in the content provider's answer,
+# the sign-in messages and the release log.
+-keepnames class * extends java.lang.Throwable
+
+# Named as text in the AppCompat theme (viewInflaterClass) and created by that name; without its name every
+# screen throws and catches a ClassNotFoundException before falling back to the same class.
+-keep class androidx.appcompat.app.AppCompatViewInflater { <init>(); }
 
 # guava
 -dontwarn sun.misc.Unsafe
@@ -50,8 +62,10 @@
 -dontwarn org.joda.convert.ToString
 -dontwarn org.json.JSONString
 
-# material icons
--keep class androidx.compose.material.icons.outlined.** { *; }
+# material icons: found by name, "<Icon>Kt", and its first method is called (IconByLabel.kt)
+-keep class androidx.compose.material.icons.outlined.*Kt {
+  public static androidx.compose.ui.graphics.vector.ImageVector get*(androidx.compose.material.icons.Icons$Outlined);
+}
 
 # microsoft authentication
 
