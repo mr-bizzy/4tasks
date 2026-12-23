@@ -24,11 +24,11 @@ object CardSwitches {
     }
 
     /**
-     * A state call's [arguments] with only the keys of cards that are on: the library's store cannot forget a key while the
+     * A state call's [arguments] with only the list's key and those of cards that are on: the library's store cannot forget a key while the
      * app runs, and a card switched off must have none.
      */
     fun onlyKeysOn(arguments: JSONObject, on: Set<String>): JSONObject {
-        val keys = on.map(TaskCard::stateKey)
+        val keys = on.map(TaskCard::stateKey) + CardStates.LIST
         val asked = arguments.opt(State.KEY_KEYS)
         val wanted = when {
             asked == null || asked == JSONObject.NULL -> keys

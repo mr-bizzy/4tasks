@@ -107,13 +107,12 @@ class TasksCatalogueTest {
         assertEquals(1, functions.first { it.id == "tasks.add" }.major)
     }
 
-    @Test fun `cards and their state are offered only once a list is on, and no model sees them`() {
-        assertEquals(TasksCatalogue.CATALOGUE, TasksCatalogue.offering(cards = false))
+    @Test fun `cards and their state are always offered, and no model or person is shown them`() {
         assertFalse(functions.any { uk.mr_biz.fourlink.Plumbing.isPlumbing(it.id) })
-        val on = TasksCatalogue.offering(cards = true)
-        assertEquals(functions.map { it.id } + listOf("cards.list", "cards.get", "state.get", "state.subscribe"), on.functions.map { it.id })
-        assertTrue(on.functions.drop(functions.size).all { it.effect == Effect.READ })
-        assertEquals(TasksCatalogue.CATALOGUE, uk.mr_biz.fourlink.Plumbing.forModel(on))
-        assertTrue(Catalogue.parse(on.toJson())!!.dropped.isEmpty())
+        val all = TasksCatalogue.OFFERED
+        assertEquals(functions.map { it.id } + listOf("cards.list", "cards.get", "state.get", "state.subscribe"), all.functions.map { it.id })
+        assertTrue(all.functions.drop(functions.size).all { it.effect == Effect.READ })
+        assertEquals(TasksCatalogue.CATALOGUE, uk.mr_biz.fourlink.Plumbing.forModel(all))
+        assertTrue(Catalogue.parse(all.toJson())!!.dropped.isEmpty())
     }
 }

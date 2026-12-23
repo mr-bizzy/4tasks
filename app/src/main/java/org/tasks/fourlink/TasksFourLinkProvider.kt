@@ -14,7 +14,6 @@ import org.json.JSONObject
 import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiWriter
 import org.tasks.data.dao.CaldavDao
-import org.tasks.preferences.Preferences
 import uk.mr_biz.fourlink.Caller
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.FunctionSpec
@@ -47,8 +46,7 @@ class TasksFourLinkProvider : FourLinkProvider() {
 
     override fun appName() = TasksCatalogue.APP
 
-    override fun catalogue(): Catalogue =
-        TasksCatalogue.offering(cards = TaskCards.switchedOn(Preferences(requireNotNull(context))).isNotEmpty())
+    override fun catalogue(): Catalogue = TasksCatalogue.OFFERED
 
     override fun perform(function: FunctionSpec, arguments: JSONObject, caller: Caller): Outcome {
         val context = requireNotNull(context)

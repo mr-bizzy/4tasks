@@ -41,7 +41,8 @@ class CardSwitchesTest {
         State.parseKeys(CardSwitches.onlyKeysOn(JSONObject().also { o -> keys?.let { o.put("keys", it) } }, setOf("list:a")).getString("keys"))
 
     @Test fun `a card that is off has no state key`() {
-        assertEquals(listOf(keyA), asked(null))
+        assertEquals(listOf(keyA, CardStates.LIST), asked(null))
+        assertEquals(listOf(CardStates.LIST), asked(State.keysToText(listOf(CardStates.LIST, keyB))))
         assertEquals(listOf(keyA), asked(State.keysToText(listOf(keyB, keyA))))
         assertEquals("never read as an end to the subscription", listOf("4tasks.none"), asked(State.keysToText(listOf(keyB))))
         assertEquals("the caller's own end stays one", emptyList<String>(), asked("[]"))

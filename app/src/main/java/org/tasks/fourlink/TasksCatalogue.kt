@@ -37,11 +37,7 @@ object TasksCatalogue {
 
     private const val WHEN_HELP = "Local time with no zone: YYYY-MM-DD, or YYYY-MM-DDTHH:MM."
 
-    /** What is offered now: the cards and their state (4Link sections 15 and 16) only once a list is switched on as one. */
-    fun offering(cards: Boolean): Catalogue =
-        if (!cards) CATALOGUE
-        else CATALOGUE.copy(functions = CATALOGUE.functions + listOf(Cards.LIST_SPEC, Cards.GET_SPEC, State.GET_SPEC, State.SUBSCRIBE_SPEC))
-
+    /** What a person or a model may ask for. */
     val CATALOGUE = Catalogue(
         app = APP,
         functions = listOf(
@@ -117,4 +113,12 @@ object TasksCatalogue {
             ),
         ),
     )
+
+    /**
+     * Everything the door answers: [CATALOGUE], and the cards with their state (4Link sections 15 and 16) for our own
+     * apps' surfaces. Always the same, card or no card: a surface reads the catalogue once and may call only what it read
+     * there, so what appeared later would never be asked for.
+     */
+    val OFFERED: Catalogue =
+        CATALOGUE.copy(functions = CATALOGUE.functions + listOf(Cards.LIST_SPEC, Cards.GET_SPEC, State.GET_SPEC, State.SUBSCRIBE_SPEC))
 }

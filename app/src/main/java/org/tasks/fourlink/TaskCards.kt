@@ -33,10 +33,8 @@ import uk.mr_biz.fourlink.Caller
 import uk.mr_biz.fourlink.Cards
 import uk.mr_biz.fourlink.FunctionSpec
 import uk.mr_biz.fourlink.Outcome
-import uk.mr_biz.fourlink.State
 import uk.mr_biz.fourlink.android.FourLinkState
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -59,23 +57,20 @@ class TaskCards @Inject constructor(
     private val database: Database,
     private val refreshes: ComposeRefreshBroadcaster,
 ) {
-    /** One card as offered now; [day] is in it because Today and Overdue move at midnight (one ping each then). */
-    private data class Offered(val day: LocalDate, val entry: Cards.Entry, val card: Cards.Card?)
+    private val state by lazy { FourLinkState.of(context, TaskCard.NAMESPACE) }
 
-    /** Made only once a card is on: until then there is no state, and nothing is ever sent. */
-    private val state: FourLinkState by lazy { FourLinkState.of(context, TaskCard.NAMESPACE) }
-
-    /** Each card has its own key (PM, 2026-12-23). Declaring one again is no change. */
-    private fun declare(keys: Collection<String>) = keys.forEach { state.store.set(it, State.Token.IDLE) }
+    private val states by lazy { CardStates(state.store) }
 
     private val switched = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    private val watcher = CardsWatcher(read = ::offered, touch = { state.store.touch(it) })
+    private val watcher = CardsWatcher(read = ::offered, touch = { states.touch(it) })
 
     /** From process start: the database says when to look, and the app's own refresh says when time has moved a task (a due time, midnight). */
     fun start() {
         scope.launch(Dispatchers.IO) {
-            declare(watcher.begin())
+            // The list's own key first, before the database is even open: a subscribe can be the call that started the app.
+            states
+            states.declare(watcher.begin())
             watcher.watch(
                 merge(database.invalidationTracker.createFlow(*TABLES, emitInitialState = true), refreshes.refreshes, switched),
             )
@@ -84,17 +79,18 @@ class TaskCards @Inject constructor(
 
     // ---- The switches ----
 
-    val on: Set<String> get() = switchedOn(preferences)
+    val on: Set<String> get() = preferences.getStringSet(CardSwitches.KEY)
 
     /** Every list and filter, under its heading, as the widget's picker has them. */
     suspend fun pickerItems(): List<FilterListItem> {
         val items = filterProvider.cardPickerItems()
-        // The picker shows these three only while they hold something. One that is a card stays, and says "No tasks".
-        val gone = listOf(SnoozedFilter.create(), TimerFilter.create(), NotificationsFilter.create())
-            .filter { TaskCard.idOf(it) in on && it !in items }
-        if (gone.isEmpty()) return items
-        val at = items.indexOfLast { it is Filter && TaskCard.idOf(it)?.startsWith("builtin:") == true } + 1
-        return items.take(at) + gone + items.drop(at)
+        // The picker shows these three only while they hold something. One that is a card stays, and says "No tasks"; and
+        // always in the same place, or snoozing a task could look like a new order of the cards.
+        val passing = listOf(SnoozedFilter.create(), TimerFilter.create(), NotificationsFilter.create())
+        val (there, rest) = items.partition { it in passing }
+        val shown = passing.filter { it in there || TaskCard.idOf(it) in on }
+        val at = rest.indexOfLast { it is Filter && TaskCard.idOf(it)?.startsWith("builtin:") == true } + 1
+        return rest.take(at) + shown + rest.drop(at)
     }
 
     /** False, and nothing changed, when that would be the seventeenth. */
@@ -112,15 +108,15 @@ class TaskCards @Inject constructor(
         Cards.LIST -> {
             val entries = filters().map(::entry)
             // A surface subscribes to the keys it was just given, so they are there before the next look.
-            declare(entries.mapNotNull { it.state })
-            Cards.handleList(entries) { Timber.w("cards.list: $it") }
+            states.declare(entries.mapNotNull { it.state })
+            Cards.handleList(entries, CardStates.LIST) { Timber.w("cards.list: $it") }
         }
         Cards.GET -> {
             val filter = filters().firstOrNull { TaskCard.idOf(it) == arguments.optString(Cards.KEY_ID) }
             val card = filter?.let { card(it) }
             Cards.handleGet(arguments, { card }) { Timber.w("cards.get: $it") }
         }
-        else -> state.provider.perform(function, CardSwitches.onlyKeysOn(arguments, on), caller)
+        else -> states.let { state.provider }.perform(function, CardSwitches.onlyKeysOn(arguments, on), caller)
     }
 
     private suspend fun filters(): List<Filter> {
@@ -131,14 +127,15 @@ class TaskCards @Inject constructor(
 
     private fun entry(filter: Filter) = Cards.Entry(TaskCard.idOf(filter)!!, TaskCard.name(filter.title), TaskCard.stateKey(TaskCard.idOf(filter)!!))
 
-    private suspend fun offered(): Map<String, Offered> {
+    private suspend fun offered(): Map<String, Any> {
         val today = now().toLocalDate()
-        return filters().associate { filter ->
-            val entry = entry(filter)
-            // One filter that cannot be read must not silence the rest.
-            val card = runCatching { card(filter) }.onFailure { Timber.w(it, "A card could not be read") }.getOrNull()
-            entry.state!! to Offered(today, entry, card)
-        }
+        return CardStates.of(
+            filters().map { filter ->
+                // One filter that cannot be read must not silence the rest.
+                entry(filter) to runCatching { card(filter) }.onFailure { Timber.w(it, "A card could not be read") }.getOrNull()
+            },
+            today,
+        )
     }
 
     private suspend fun card(filter: Filter): Cards.Card {
@@ -167,8 +164,5 @@ class TaskCards @Inject constructor(
         private val TABLES = arrayOf(
             "tasks", "caldav_tasks", "caldav_lists", "caldav_accounts", "tags", "tagdata", "filters", "places", "geofences", "alarms", "notification",
         )
-
-        /** Read without the rest of the app, which a call can arrive before (the catalogue is asked first). */
-        fun switchedOn(preferences: Preferences): Set<String> = preferences.getStringSet(CardSwitches.KEY)
     }
 }

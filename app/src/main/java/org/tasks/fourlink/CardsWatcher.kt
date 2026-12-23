@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.conflate
 import timber.log.Timber
 
 /**
- * Says which cards changed (spec 16b: when a card's CONTENT changed, not on a timer). Something in the database moving is
- * only the moment to look: [read] gives each card on offer now under its own state key, and [touch] is called for the
+ * Says which cards, or the list of them, changed (spec 16b: when the CONTENT changed, not on a timer). Something in the database moving is
+ * only the moment to look: [read] gives what is on offer now under its state keys ([CardStates.of]), and [touch] is called for the
  * keys whose card differs from the last look, and for no other. It looks at most once in [gapMs], so no key is touched
  * more often than that, and the last change is never lost. So a sync that changes nothing says nothing, and a task in one
  * list says nothing about another (PM, 2026-12-23: one shared key had a surface read sixteen cards for one change). A
