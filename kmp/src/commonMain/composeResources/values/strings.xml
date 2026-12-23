@@ -65,8 +65,6 @@
     <string name="add_platform_account">Add %1$s account</string>
     <string name="fourlink_apps">Apps allowed to use 4Tasks</string>
     <string name="fourlink_apps_summary">Other apps that may add and read your tasks, and the call log</string>
-    <string name="fourlink_cards">Cards for key pads and pages</string>
-    <string name="fourlink_cards_summary">Lists our other apps, such as 4Keys, may show</string>
     <string name="continue_without_sync">Get started</string>
     <string name="returning_user_import_backup">Import a backup</string>
     <string name="legal_disclosure">%1$s, you agree to the %2$s and %3$s. 4Tasks is open source software provided under the %4$s.</string>
@@ -716,6 +714,8 @@
     <string name="settings_tab_accounts">Accounts</string>
     <string name="settings_tab_tasks">Tasks</string>
     <string name="settings_tab_look">Look</string>
+    <string name="settings_tab_cards">Cards</string>
+    <string name="cards_explanation">Show a list as a card on a 4Keys page. Only the titles and due dates of the lists you switch on are given to 4Keys.</string>
     <string name="local_lists_summary">Lists kept on this phone only</string>
     <string name="add_account_summary">Sync your tasks with a CalDAV server</string>
     <string name="task_defaults_summary">What a new task starts with: list, priority, dates and reminders</string>

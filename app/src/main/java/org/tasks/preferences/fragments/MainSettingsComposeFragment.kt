@@ -42,6 +42,8 @@ import org.tasks.compose.settings.SettingsDestination
 import org.tasks.themes.TasksSettingsTheme
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.extensions.Context.openUri
+import org.tasks.fourlink.CardsPage
+import org.tasks.fourlink.TaskCards
 import android.view.View
 import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.MainPreferences
@@ -75,6 +77,7 @@ class MainSettingsComposeFragment : Fragment(), CapsOwnPageWidth {
     @Inject lateinit var configuration: PlatformConfiguration
     @Inject lateinit var inventory: Inventory
     @Inject lateinit var workManager: org.tasks.jobs.WorkManager
+    @Inject lateinit var cards: TaskCards
 
     private val viewModel: MainSettingsViewModel by viewModels()
     private val proCardViewModel: ProCardViewModel by viewModels()
@@ -118,14 +121,12 @@ class MainSettingsComposeFragment : Fragment(), CapsOwnPageWidth {
                 onConnectedAppsClick = {
                     startActivity(Intent(requireContext(), org.tasks.fourlink.ConnectedAppsActivity::class.java))
                 },
-                onCardsClick = {
-                    startActivity(Intent(requireContext(), org.tasks.fourlink.CardsActivity::class.java))
-                },
                 showBackupWarning = showBackupWarning,
                 showWidgets = viewModel.supportsWidgets,
                 onAccountClick = { account -> handleAccountClick(account) },
                 onAddAccountClick = { addAccount() },
                 onSettingsClick = { destination -> navigateToSettings(destination) },
+                cardsPage = { CardsPage(cards) },
                 // Backups, Advanced and About are tabs of their own: each is its page, the same fragment that used to
                 // open from a card, hosted here so its pickers, dialogs and results work as before.
                 backupsPage = { AndroidFragment<Backups>(modifier = Modifier.fillMaxSize()) },

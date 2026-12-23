@@ -65,6 +65,7 @@ import tasks.kmp.generated.resources.look_and_feel_summary
 import tasks.kmp.generated.resources.navigation_drawer_summary
 import tasks.kmp.generated.resources.notifications_summary
 import tasks.kmp.generated.resources.settings_tab_accounts
+import tasks.kmp.generated.resources.settings_tab_cards
 import tasks.kmp.generated.resources.settings_tab_look
 import tasks.kmp.generated.resources.settings_tab_tasks
 import tasks.kmp.generated.resources.task_defaults_summary
@@ -100,8 +101,6 @@ import tasks.kmp.generated.resources.link_desktop_description
 import tasks.kmp.generated.resources.widget_settings
 import tasks.kmp.generated.resources.fourlink_apps
 import tasks.kmp.generated.resources.fourlink_apps_summary
-import tasks.kmp.generated.resources.fourlink_cards
-import tasks.kmp.generated.resources.fourlink_cards_summary
 import tasks.kmp.generated.resources.works_with_tasks
 import tasks.kmp.generated.resources.works_with_tasks_description
 
@@ -165,7 +164,7 @@ data class OpenTaskAccountSettingsPane(
 /**
  * Settings, as in 4Dictate and 4Zones: a scrollable row of tabs, each page a column of cards, a card being a
  * title and a one-line explanation, with no leading icon. On Accounts, Tasks and Look a card opens the detail screen
- * it names; Backups, Advanced and About are tabs of their own that show their page directly (owner: "These should
+ * it names; Cards, Backups, Advanced and About are tabs of their own that show their page directly (owner: "These should
  * be menu items in their own right, not stuck on the more menu").
  */
 @Composable
@@ -187,11 +186,12 @@ fun MainSettingsScreen(
     showAddAccount: Boolean = true,
     showWorksWith: Boolean = true,
     onConnectedAppsClick: (() -> Unit)? = null,
-    onCardsClick: (() -> Unit)? = null,
     /** The periodic sync, in minutes; null hides the card (no account that syncs). */
     syncIntervalMinutes: Int? = null,
     syncIntervalChoices: List<Int> = emptyList(),
     onSyncIntervalSelected: (Int) -> Unit = {},
+    /** The Cards tab's content: laid out and scrolled here, as Accounts, Tasks and Look are. */
+    cardsPage: @Composable () -> Unit,
     /** The Backups, Advanced and About pages themselves, each shown directly as its own tab (they live in the app). */
     backupsPage: @Composable () -> Unit,
     advancedPage: @Composable () -> Unit,
@@ -202,6 +202,7 @@ fun MainSettingsScreen(
         stringResource(Res.string.settings_tab_accounts),
         stringResource(Res.string.settings_tab_tasks),
         stringResource(Res.string.settings_tab_look),
+        stringResource(Res.string.settings_tab_cards),
         stringResource(Res.string.backup_BPr_header),
         stringResource(Res.string.preferences_advanced),
         stringResource(Res.string.about),
@@ -267,7 +268,6 @@ fun MainSettingsScreen(
                                 onAccountClick = onAccountClick,
                                 onAddAccountClick = onAddAccountClick,
                                 onConnectedAppsClick = onConnectedAppsClick,
-                                onCardsClick = onCardsClick,
                                 syncIntervalMinutes = syncIntervalMinutes,
                                 syncIntervalChoices = syncIntervalChoices,
                                 onSyncIntervalSelected = onSyncIntervalSelected,
@@ -285,6 +285,7 @@ fun MainSettingsScreen(
                                 onSettingsClick = onSettingsClick,
                             )
                         }
+                        TAB_CARDS -> SettingsPage(bottomContent) { cardsPage() }
                         // The page's own content, not a card that opens it.
                         TAB_BACKUPS -> backupsPage()
                         TAB_ADVANCED -> Column(modifier = Modifier.fillMaxSize()) {
@@ -306,8 +307,9 @@ fun MainSettingsScreen(
 private const val TAB_ACCOUNTS = 0
 private const val TAB_TASKS = 1
 private const val TAB_LOOK = 2
-private const val TAB_BACKUPS = 3
-private const val TAB_ADVANCED = 4
+private const val TAB_CARDS = 3
+private const val TAB_BACKUPS = 4
+private const val TAB_ADVANCED = 5
 
 /**
  * A mouse wheel over the tab row scrolls it sideways (DeX, a tablet with a mouse), as 4Dictate's does. Only a wheel
@@ -376,7 +378,6 @@ private fun AccountsPage(
     onAccountClick: (CaldavAccount) -> Unit,
     onAddAccountClick: () -> Unit,
     onConnectedAppsClick: (() -> Unit)?,
-    onCardsClick: (() -> Unit)?,
     syncIntervalMinutes: Int?,
     syncIntervalChoices: List<Int>,
     onSyncIntervalSelected: (Int) -> Unit,
@@ -399,13 +400,6 @@ private fun AccountsPage(
             title = stringResource(Res.string.fourlink_apps),
             summary = stringResource(Res.string.fourlink_apps_summary),
             onClick = onConnectedAppsClick,
-        )
-    }
-    if (onCardsClick != null) {
-        SettingsLinkCard(
-            title = stringResource(Res.string.fourlink_cards),
-            summary = stringResource(Res.string.fourlink_cards_summary),
-            onClick = onCardsClick,
         )
     }
 }

@@ -303,13 +303,6 @@
         android:label="Apps allowed to use 4Tasks"
         android:theme="@style/Tasks" />
 
-    <!-- Settings: the lists our other apps may show as cards. -->
-    <activity
-        android:name=".fourlink.CardsActivity"
-        android:exported="false"
-        android:label="Cards for key pads and pages"
-        android:theme="@style/Tasks" />
-
     <activity
         android:name=".fourlink.LicensesActivity"
         android:exported="false"
