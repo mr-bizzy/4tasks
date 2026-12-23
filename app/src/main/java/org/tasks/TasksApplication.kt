@@ -74,6 +74,7 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var platformConfiguration: PlatformConfiguration
+    @Inject lateinit var taskCards: Lazy<org.tasks.fourlink.TaskCards>
     @Inject lateinit var pushTokenManager: Lazy<PushTokenManager>
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -96,6 +97,7 @@ class TasksApplication : Application(), Configuration.Provider {
         ThemeBase.getThemeBase(preferences, inventory, null).setDefaultNightMode()
         localBroadcastManager.registerRefreshReceiver(RefreshBroadcastReceiver())
         backgroundWork()
+        scope.launch { taskCards.get().start() }
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onResume(owner: LifecycleOwner) {

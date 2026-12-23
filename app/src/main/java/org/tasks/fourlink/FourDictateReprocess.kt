@@ -5,6 +5,7 @@ import org.json.JSONObject
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.HelloReply
 import uk.mr_biz.fourlink.InvokeResult
+import uk.mr_biz.fourlink.Origin
 import uk.mr_biz.fourlink.Validation
 import uk.mr_biz.fourlink.android.FourLinkClient
 
@@ -59,7 +60,8 @@ object FourDictateReprocess {
             override fun hello() = client.hello(PACKAGE)
             override fun catalogue() = client.catalogue(PACKAGE)
             override fun invoke(functionId: String, argumentsJson: String, versionRead: String) =
-                client.invoke(PACKAGE, functionId, argumentsJson, versionRead)
+                // The user tapped Reprocess: this exact call is theirs (spec 4c).
+                client.invoke(PACKAGE, functionId, argumentsJson, versionRead, Origin.USER)
         }
     }
 }

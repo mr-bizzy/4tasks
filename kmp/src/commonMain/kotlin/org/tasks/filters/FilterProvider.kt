@@ -82,6 +82,10 @@ class FilterProvider(
     suspend fun filterPickerItems(): List<FilterListItem> =
             getAllFilters(showCreate = false, showCreateList = true, showSignIn = true)
 
+    /** As [filterPickerItems], with nothing folded away: every list and filter that can be offered as a card, under its heading. */
+    suspend fun cardPickerItems(): List<FilterListItem> =
+            getAllFilters(showCreate = false, forceExpand = true)
+
     suspend fun wearableFilters(): List<FilterListItem> =
             getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
 

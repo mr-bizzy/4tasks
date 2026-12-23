@@ -14,10 +14,12 @@ import org.json.JSONObject
 import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiWriter
 import org.tasks.data.dao.CaldavDao
+import org.tasks.preferences.Preferences
 import uk.mr_biz.fourlink.Caller
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.FunctionSpec
 import uk.mr_biz.fourlink.Outcome
+import uk.mr_biz.fourlink.Plumbing
 import uk.mr_biz.fourlink.Standing
 import uk.mr_biz.fourlink.android.FourLinkProvider
 import uk.mr_biz.fourlink.android.FourLinkStores
@@ -40,11 +42,13 @@ class TasksFourLinkProvider : FourLinkProvider() {
         val queryEngine: ApiQueryEngine
         val writer: ApiWriter
         val caldavDao: CaldavDao
+        val cards: TaskCards
     }
 
     override fun appName() = TasksCatalogue.APP
 
-    override fun catalogue(): Catalogue = TasksCatalogue.CATALOGUE
+    override fun catalogue(): Catalogue =
+        TasksCatalogue.offering(cards = TaskCards.switchedOn(Preferences(requireNotNull(context))).isNotEmpty())
 
     override fun perform(function: FunctionSpec, arguments: JSONObject, caller: Caller): Outcome {
         val context = requireNotNull(context)
@@ -53,7 +57,10 @@ class TasksFourLinkProvider : FourLinkProvider() {
         val logic = TasksDoorLogic(EnginePort(entry.queryEngine, entry.writer, context, entry.caldavDao), mayNameTasks = mayNameTasks(context, caller))
         return try {
             // A binder thread: Tasks.org's data layer suspends, and needs no main thread.
-            runBlocking(Dispatchers.IO) { withTimeout(TIMEOUT_MS) { logic.perform(function.id, arguments) } }
+            runBlocking(Dispatchers.IO) { withTimeout(TIMEOUT_MS) {
+                if (Plumbing.isPlumbing(function.id)) entry.cards.perform(function, arguments, caller) ?: Outcome.Failed("4Tasks has no code for “${function.id}”.")
+                else logic.perform(function.id, arguments)
+            } }
         } catch (e: TimeoutCancellationException) {
             Outcome.Failed("4Tasks took too long to answer.")
         }

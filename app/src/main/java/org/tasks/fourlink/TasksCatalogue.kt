@@ -1,9 +1,11 @@
 package org.tasks.fourlink
 
+import uk.mr_biz.fourlink.Cards
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.Effect
 import uk.mr_biz.fourlink.FunctionSpec
 import uk.mr_biz.fourlink.Schema
+import uk.mr_biz.fourlink.State
 
 /**
  * What 4Tasks offers other apps over 4Link (docs/4LINK-SPEC.md). Every string is
@@ -34,6 +36,11 @@ object TasksCatalogue {
     const val WHEN_MAX = 25
 
     private const val WHEN_HELP = "Local time with no zone: YYYY-MM-DD, or YYYY-MM-DDTHH:MM."
+
+    /** What is offered now: the cards and their state (4Link sections 15 and 16) only once a list is switched on as one. */
+    fun offering(cards: Boolean): Catalogue =
+        if (!cards) CATALOGUE
+        else CATALOGUE.copy(functions = CATALOGUE.functions + listOf(Cards.LIST_SPEC, Cards.GET_SPEC, State.GET_SPEC, State.SUBSCRIBE_SPEC))
 
     val CATALOGUE = Catalogue(
         app = APP,

@@ -118,6 +118,9 @@ class MainSettingsComposeFragment : Fragment(), CapsOwnPageWidth {
                 onConnectedAppsClick = {
                     startActivity(Intent(requireContext(), org.tasks.fourlink.ConnectedAppsActivity::class.java))
                 },
+                onCardsClick = {
+                    startActivity(Intent(requireContext(), org.tasks.fourlink.CardsActivity::class.java))
+                },
                 showBackupWarning = showBackupWarning,
                 showWidgets = viewModel.supportsWidgets,
                 onAccountClick = { account -> handleAccountClick(account) },

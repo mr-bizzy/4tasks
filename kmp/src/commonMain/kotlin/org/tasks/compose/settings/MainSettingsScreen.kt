@@ -100,6 +100,8 @@ import tasks.kmp.generated.resources.link_desktop_description
 import tasks.kmp.generated.resources.widget_settings
 import tasks.kmp.generated.resources.fourlink_apps
 import tasks.kmp.generated.resources.fourlink_apps_summary
+import tasks.kmp.generated.resources.fourlink_cards
+import tasks.kmp.generated.resources.fourlink_cards_summary
 import tasks.kmp.generated.resources.works_with_tasks
 import tasks.kmp.generated.resources.works_with_tasks_description
 
@@ -185,6 +187,7 @@ fun MainSettingsScreen(
     showAddAccount: Boolean = true,
     showWorksWith: Boolean = true,
     onConnectedAppsClick: (() -> Unit)? = null,
+    onCardsClick: (() -> Unit)? = null,
     /** The periodic sync, in minutes; null hides the card (no account that syncs). */
     syncIntervalMinutes: Int? = null,
     syncIntervalChoices: List<Int> = emptyList(),
@@ -264,6 +267,7 @@ fun MainSettingsScreen(
                                 onAccountClick = onAccountClick,
                                 onAddAccountClick = onAddAccountClick,
                                 onConnectedAppsClick = onConnectedAppsClick,
+                                onCardsClick = onCardsClick,
                                 syncIntervalMinutes = syncIntervalMinutes,
                                 syncIntervalChoices = syncIntervalChoices,
                                 onSyncIntervalSelected = onSyncIntervalSelected,
@@ -372,6 +376,7 @@ private fun AccountsPage(
     onAccountClick: (CaldavAccount) -> Unit,
     onAddAccountClick: () -> Unit,
     onConnectedAppsClick: (() -> Unit)?,
+    onCardsClick: (() -> Unit)?,
     syncIntervalMinutes: Int?,
     syncIntervalChoices: List<Int>,
     onSyncIntervalSelected: (Int) -> Unit,
@@ -394,6 +399,13 @@ private fun AccountsPage(
             title = stringResource(Res.string.fourlink_apps),
             summary = stringResource(Res.string.fourlink_apps_summary),
             onClick = onConnectedAppsClick,
+        )
+    }
+    if (onCardsClick != null) {
+        SettingsLinkCard(
+            title = stringResource(Res.string.fourlink_cards),
+            summary = stringResource(Res.string.fourlink_cards_summary),
+            onClick = onCardsClick,
         )
     }
 }

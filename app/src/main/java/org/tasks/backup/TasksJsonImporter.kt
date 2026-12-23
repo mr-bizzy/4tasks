@@ -29,6 +29,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import org.tasks.extensions.lenientJson
+import org.tasks.fourlink.CardSwitches
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.R
 import org.tasks.analytics.Firebase
@@ -281,7 +282,17 @@ class TasksJsonImporter @Inject constructor(
                             "setPrefs" ->
                                 lenientJson.decodeFromString<Map<String, Set<String>>>(reader.jsonString())
                                     .filterNot { (k, _) -> ignoreKeys.contains(k) }
-                                    .forEach { (k, v) -> preferences.setStringSet(k, v as HashSet<String>)}
+                                    .forEach { (k, v) ->
+                                        preferences.setStringSet(
+                                            k,
+                                            if (k == CardSwitches.KEY) {
+                                                // After "filters" in the file, so the filters are already here.
+                                                CardSwitches.fromBackup(v, filterDao.getFilters().associate { it.title.orEmpty() to it.id })
+                                            } else {
+                                                v
+                                            },
+                                        )
+                                    }
                             "googleTaskAccounts" -> reader.forEach<GoogleTaskAccount> { googleTaskAccount ->
                                 if (caldavDao.getAccount(TYPE_GOOGLE_TASKS, googleTaskAccount.account!!) == null) {
                                     caldavDao.insert(

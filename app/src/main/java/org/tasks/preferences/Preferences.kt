@@ -472,7 +472,7 @@ class Preferences @JvmOverloads constructor(
     internal fun getStringSet(key: Int, defaultValue: Set<String> = emptySet()) =
         getStringSet(context.getString(key), defaultValue)
 
-    private fun getStringSet(key: String, defaultValue: Set<String> = emptySet()): Set<String> =
+    internal fun getStringSet(key: String, defaultValue: Set<String> = emptySet()): Set<String> =
         prefs.getStringSet(key, defaultValue)!!
 
     fun setStringFromInteger(keyResource: Int, newValue: Int) {

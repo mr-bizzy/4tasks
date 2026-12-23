@@ -29,6 +29,7 @@ import org.tasks.themes.TasksSettingsTheme
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.Effect
 import uk.mr_biz.fourlink.FourLink
+import uk.mr_biz.fourlink.Plumbing
 import uk.mr_biz.fourlink.android.FourLinkStores
 import uk.mr_biz.fourlink.android.PairingRequest
 
@@ -106,7 +107,8 @@ class PairingActivity : ThemedInjectingAppCompatActivity() {
     /** Our own catalogue, asked through our own door: this app is family to itself. */
     private fun ownCatalogue(): Catalogue? {
         val reply = runCatching { contentResolver.call(FourLink.authorityOf(packageName), FourLink.METHOD_CATALOGUE, null, null) }.getOrNull()
-        return reply?.getString(FourLink.KEY_JSON)?.let { Catalogue.parse(it)?.catalogue }
+        // Pictures, state and cards serve a surface of our own (spec 15a, 16): never listed to a person, and never granted.
+        return reply?.getString(FourLink.KEY_JSON)?.let { Catalogue.parse(it)?.catalogue }?.let(Plumbing::forModel)
     }
 
     private fun finishSaying(message: String) {

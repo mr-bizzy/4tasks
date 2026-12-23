@@ -29,6 +29,7 @@ import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.extensions.Context.toast
+import org.tasks.fourlink.CardSwitches
 import org.tasks.files.FileHelper
 import org.tasks.jobs.WorkManager
 import org.tasks.preferences.Preferences
@@ -178,13 +179,17 @@ class TasksJsonExporter @Inject constructor(
         exportCount = taskIds.size
     }
 
-    private fun JsonWriter.writePreferences() {
+    private suspend fun JsonWriter.writePreferences() {
         write("intPrefs", preferences.getPrefs(Integer::class.java))
         write("longPrefs", preferences.getPrefs(java.lang.Long::class.java))
         write("stringPrefs", preferences.getPrefs(String::class.java))
         write("boolPrefs", preferences.getPrefs(java.lang.Boolean::class.java))
-        write("setPrefs", preferences.getPrefs(Set::class.java) as Map<String, Set<String>>, lastItem = true)
+        val sets = preferences.getPrefs(Set::class.java) as Map<String, kotlin.collections.Set<String>>
+        write("setPrefs", sets.mapValues { (key, value) -> if (key == CardSwitches.KEY) cardsForBackup(value) else value }, lastItem = true)
     }
+
+    private suspend fun cardsForBackup(on: kotlin.collections.Set<String>) =
+        CardSwitches.forBackup(on, filterDao.getFilters().associate { it.id to it.title.orEmpty() })
 
     private fun onFinishExport(outputFile: String) = post {
         context?.toast(
