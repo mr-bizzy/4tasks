@@ -715,7 +715,7 @@
     <string name="settings_tab_tasks">Tasks</string>
     <string name="settings_tab_look">Look</string>
     <string name="settings_tab_cards">Cards</string>
-    <string name="cards_explanation">Show a list as a card on a 4Keys page. Only the titles and due dates of the lists you switch on are given to 4Keys.</string>
+    <string name="cards_explanation">Switch on a list and our other apps on this phone, such as 4Keys, may show it as a card on a page. A card shows the titles and due dates of the tasks still to do, never the notes, and cannot change anything. No other developer\'s app can read one.</string>
     <string name="local_lists_summary">Lists kept on this phone only</string>
     <string name="add_account_summary">Sync your tasks with a CalDAV server</string>
     <string name="task_defaults_summary">What a new task starts with: list, priority, dates and reminders</string>
