@@ -44,6 +44,12 @@ class FakePort(
 
     override suspend fun task(id: Long) = tasks.firstOrNull { it.id == id }
 
+    /** Tasks deleted since: the engine finds none of them. */
+    val deleted = mutableSetOf<Long>()
+    fun permanentId(id: Long) = "90000000000000$id"
+
+    override suspend fun taskByPermanentId(id: String) = tasks.firstOrNull { permanentId(it.id) == id && it.id !in deleted }
+
     override suspend fun openTasksMatching(text: String) =
         tasks.filter { !it.completed && it.title.contains(text, ignoreCase = true) }
 

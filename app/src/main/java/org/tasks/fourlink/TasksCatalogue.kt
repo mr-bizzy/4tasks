@@ -21,6 +21,11 @@ object TasksCatalogue {
     const val COMPLETE = "tasks.complete"
     const val LISTS = "lists.list"
 
+    /** Completes the task a card's row names. For the user's own press only, so no model is offered it (4Link 3d). */
+    const val DONE = "tasks.done"
+    /** Its one argument: the row's id. */
+    const val DONE_TASK = "task"
+
     /** tasks.add's argument for 4Dictate's hand-over of a dictation made while the phone was locked. */
     const val NOTE = "note"
 
@@ -114,11 +119,23 @@ object TasksCatalogue {
         ),
     )
 
+    private val DONE_SPEC = FunctionSpec(
+        id = DONE, version = "1.0", title = "Complete a task on a card",
+        description = "Completes the task a card's row names, for a control surface. A repeating task moves to its next date.",
+        effect = Effect.CHANGE,
+        input = Schema.Obj(
+            mapOf(DONE_TASK to Schema.Str(Cards.ROW_ID_MAX, description = "The row's id, exactly as the card gave it.")),
+            required = setOf(DONE_TASK),
+        ),
+        output = Schema.Obj(mapOf("summary" to Schema.Str(description = "One line saying what was completed."))),
+        userOnly = true,
+    )
+
     /**
      * Everything the door answers: [CATALOGUE], and the cards with their state (4Link sections 15 and 16) for our own
      * apps' surfaces. Always the same, card or no card: a surface reads the catalogue once and may call only what it read
      * there, so what appeared later would never be asked for.
      */
     val OFFERED: Catalogue =
-        CATALOGUE.copy(functions = CATALOGUE.functions + listOf(Cards.LIST_SPEC, Cards.GET_SPEC, State.GET_SPEC, State.SUBSCRIBE_SPEC))
+        CATALOGUE.copy(functions = CATALOGUE.functions + listOf(Cards.LIST_SPEC, Cards.GET_SPEC, State.GET_SPEC, State.SUBSCRIBE_SPEC, DONE_SPEC))
 }

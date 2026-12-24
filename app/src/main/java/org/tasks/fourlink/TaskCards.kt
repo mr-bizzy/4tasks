@@ -150,7 +150,7 @@ class TaskCards @Inject constructor(
             items = taskDao.fetchTasks(TaskListQuery.getQuery(query, filter))
                 .map { it.task }
                 .filter { !it.isCompleted && !it.isDeleted && it.hideUntil <= nowMillis }
-                .map { TaskCard.Item(it.title, it.dueDate) },
+                .map { TaskCard.Item(it.title, it.dueDate, it.remoteId) },
             now = now,
             is24Hour = context.is24HourFormat,
             locale = Locale.getDefault(),

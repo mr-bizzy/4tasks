@@ -14,6 +14,7 @@ import org.json.JSONObject
 import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiWriter
 import org.tasks.data.dao.CaldavDao
+import org.tasks.data.dao.TaskDao
 import uk.mr_biz.fourlink.Caller
 import uk.mr_biz.fourlink.Catalogue
 import uk.mr_biz.fourlink.FunctionSpec
@@ -41,6 +42,7 @@ class TasksFourLinkProvider : FourLinkProvider() {
         val queryEngine: ApiQueryEngine
         val writer: ApiWriter
         val caldavDao: CaldavDao
+        val taskDao: TaskDao
         val cards: TaskCards
     }
 
@@ -52,7 +54,7 @@ class TasksFourLinkProvider : FourLinkProvider() {
         val context = requireNotNull(context)
         awaitApplicationStart()
         val entry = EntryPointAccessors.fromApplication(context.applicationContext, DoorEntryPoint::class.java)
-        val logic = TasksDoorLogic(EnginePort(entry.queryEngine, entry.writer, context, entry.caldavDao), mayNameTasks = mayNameTasks(context, caller))
+        val logic = TasksDoorLogic(EnginePort(entry.queryEngine, entry.writer, context, entry.caldavDao, entry.taskDao), mayNameTasks = mayNameTasks(context, caller))
         return try {
             // A binder thread: Tasks.org's data layer suspends, and needs no main thread.
             runBlocking(Dispatchers.IO) { withTimeout(TIMEOUT_MS) {

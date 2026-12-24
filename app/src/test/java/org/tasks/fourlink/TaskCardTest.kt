@@ -35,7 +35,7 @@ class TaskCardTest {
     private fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
 
     private fun card(vararg items: Pair<String?, Long>, title: String = "Shopping") =
-        TaskCard.build(title, items.map { TaskCard.Item(it.first, it.second) }, now, true, Locale.UK)
+        TaskCard.build(title, items.mapIndexed { i, (name, due) -> TaskCard.Item(name, due, "id$i") }, now, true, Locale.UK)
 
     private fun sectionOf(due: Long) = card("x" to due).sections.single().let { it.title to it.rows.single().band }
 
@@ -51,7 +51,7 @@ class TaskCardTest {
     }
 
     @Test fun `midnight moves today to overdue and tomorrow to today`() {
-        val items = listOf(TaskCard.Item("a", day(2026, 12, 23)), TaskCard.Item("b", day(2026, 12, 24)))
+        val items = listOf(TaskCard.Item("a", day(2026, 12, 23), "1"), TaskCard.Item("b", day(2026, 12, 24), "2"))
         fun titles(hour: LocalDateTime) = TaskCard.build("L", items, hour.atZone(zone), true, Locale.UK).sections.map { it.title }
         assertEquals(listOf("Today", "Upcoming"), titles(LocalDateTime.of(2026, 12, 23, 23, 59, 59)))
         assertEquals(listOf("Overdue", "Today"), titles(LocalDateTime.of(2026, 12, 24, 0, 0)))
@@ -116,7 +116,7 @@ class TaskCardTest {
     private fun worst() = TaskCard.build(
         "字".repeat(80),
         (1..99).flatMap { i ->
-            listOf(at(2026, 9, 30, 12, 45), at(2026, 12, 23, 22, 45), at(2027, 9, 30, 12, 45), 0L).map { TaskCard.Item("字".repeat(70) + i, it) }
+            listOf(at(2026, 9, 30, 12, 45), at(2026, 12, 23, 22, 45), at(2027, 9, 30, 12, 45), 0L).map { TaskCard.Item("字".repeat(70) + i, it, "9".repeat(100)) }
         },
         now, false, Locale.UK,
     )
@@ -132,13 +132,13 @@ class TaskCardTest {
 
     private fun names(o: JSONObject) = o.keys().asSequence().toSet()
 
-    @Test fun `look only, nothing but titles and dates`() {
+    @Test fun `nothing but titles, dates, ids and the one press`() {
         val o = JSONObject(Cards.toText(card("a" to day(2026, 12, 1), "b" to 0))!!)
-        assertEquals(setOf("title", "status", "sections"), names(o))
+        assertEquals(setOf("title", "status", "sections", "press"), names(o))
         val sections = o.getJSONArray("sections")
         assertEquals(setOf("title", "rows"), names(sections.getJSONObject(0)))
-        assertEquals(setOf("name", "values", "band"), names(sections.getJSONObject(0).getJSONArray("rows").getJSONObject(0)))
-        assertEquals(setOf("name"), names(sections.getJSONObject(1).getJSONArray("rows").getJSONObject(0)))
+        assertEquals(setOf("name", "values", "band", "id"), names(sections.getJSONObject(0).getJSONArray("rows").getJSONObject(0)))
+        assertEquals(setOf("name", "id"), names(sections.getJSONObject(1).getJSONArray("rows").getJSONObject(0)))
     }
 
     @Test fun `an id is the thing's own, so a rename keeps it`() {
@@ -163,5 +163,29 @@ class TaskCardTest {
         val keys = ids.map(TaskCard::stateKey)
         assertEquals(ids.size, keys.toSet().size)
         assertTrue(keys.all { State.isOwnName("4tasks", it) })
+    }
+
+    @Test fun `every row can be pressed, and the press completes by that row's id`() {
+        val c = Cards.parse(Cards.toText(card("Milk" to 0, "Milk" to day(2026, 12, 1), null to day(2027, 1, 1))))!!
+        val rows = c.sections.flatMap { it.rows }
+        assertEquals(setOf("id0", "id1", "id2"), rows.map { it.id }.toSet())
+        assertEquals(Cards.Press("tasks.done", "task", "Complete"), c.press)
+        val ignored = mutableListOf<String>()
+        val f = Cards.pressOf(c, TasksCatalogue.OFFERED, ignored::add)!!
+        assertEquals("tasks.done", f.id)
+        assertTrue(f.userOnly)
+        assertTrue(ignored.isEmpty())
+        val arguments = Cards.pressArguments(c.press!!, rows.first())!!
+        assertEquals("""{"task":"${rows.first().id}"}""", arguments.toString())
+        assertNull(uk.mr_biz.fourlink.Validation.problem(f, arguments.toString()))
+        assertNull(uk.mr_biz.fourlink.Validation.problem(f, JSONObject().put("task", "9".repeat(Cards.ROW_ID_MAX)).toString()))
+        assertEquals("an empty card has the press too", c.press, card().press)
+    }
+
+    @Test fun `a task that never got a permanent id is shown and cannot be pressed`() {
+        for (none in listOf(null, "", "0")) {
+            val c = TaskCard.build("L", listOf(TaskCard.Item("old", 0, none)), now, true, Locale.UK)
+            assertNull(c.sections.single().rows.single().id)
+        }
     }
 }

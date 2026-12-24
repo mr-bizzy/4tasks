@@ -21,12 +21,19 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * One list or filter as a 4Link card (spec section 16): its open tasks by when they are due. Look-only, and never more
- * than a title and a due date. No Android and no database here, so the rules are tested on the workstation.
+ * One list or filter as a 4Link card (spec section 16): its open tasks by when they are due. Never more of a task
+ * than its title, its due date and an id, and all a press can do is complete it ([PRESS]). No Android and no database here, so the rules are tested on the workstation.
  */
 object TaskCard {
-    /** What a card may know of a task. [due] as the database has it: 0 for none, and seconds set when it has a time. */
-    data class Item(val title: String?, val due: Long)
+    /**
+     * What a card may know of a task. [due] as the database has it: 0 for none, and seconds set when it has a time. [id] is
+     * the task's own permanent id, which a backup keeps, not its row number: a page left open over a restore must not
+     * complete whatever has that number now.
+     */
+    data class Item(val title: String?, val due: Long, val id: String?)
+
+    /** Pressing a row completes its task (4Link 16b; owner, 2026-12-24: "go please"). */
+    val PRESS = Cards.Press(TasksCatalogue.DONE, TasksCatalogue.DONE_TASK, "Complete")
 
     private const val NO_TITLE = "(No title)"
     private const val ELLIPSIS = "…"
@@ -116,10 +123,11 @@ object TaskCard {
                     title = section.title,
                     headline = if (all.size > Cards.MAX_ROWS) "${Cards.MAX_ROWS} of ${all.size}" else null,
                     rows = all.take(Cards.MAX_ROWS).map {
-                        Cards.Row(name(it.title), listOfNotNull(dueText(it.due, now, is24Hour, locale)), band = section.band)
+                        Cards.Row(name(it.title), listOfNotNull(dueText(it.due, now, is24Hour, locale)), band = section.band, id = it.id?.takeUnless(Task::isUuidEmpty))
                     },
                 )
             },
+            press = PRESS,
         )
     }
 

@@ -19,6 +19,8 @@ import org.tasks.api.findLists
 import org.tasks.api.findTasks
 import org.tasks.api.setTaskReminders
 import org.tasks.data.dao.CaldavDao
+import org.tasks.data.dao.TaskDao
+import org.tasks.data.entity.Task
 import org.tasks.data.getOrCreateLocalAccount
 import org.tasks.extensions.Context.canScheduleExactAlarms
 import java.util.Locale
@@ -34,6 +36,7 @@ class EnginePort(
     private val writer: ApiWriter,
     private val context: Context,
     private val caldavDao: CaldavDao,
+    private val taskDao: TaskDao,
 ) : TasksPort {
 
     override suspend fun lists(): List<ListInfo> {
@@ -87,6 +90,9 @@ class EnginePort(
 
     override suspend fun task(id: Long): TaskInfo? =
         engine.findTasks(TaskQuery(ids = listOf(id), status = "any")).rows.firstOrNull()?.let { info(it, lists()) }
+
+    /** Through [task], which leaves out a deleted one. */
+    override suspend fun taskByPermanentId(id: String): TaskInfo? = id.takeUnless(Task::isUuidEmpty)?.let { taskDao.fetch(it) }?.let { task(it.id) }
 
     /**
      * Open tasks whose title contains [text], ignoring case. Done here rather than with the

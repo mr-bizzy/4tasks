@@ -52,6 +52,8 @@ interface TasksPort {
     suspend fun addReminder(taskId: Long, triggerAtMillis: Long)
     suspend fun listTasks(filter: TaskFilter): TaskPage
     suspend fun task(id: Long): TaskInfo?
+    /** The task whose permanent id (not its number here) is exactly [id], or null when there is none or it was deleted. */
+    suspend fun taskByPermanentId(id: String): TaskInfo?
     suspend fun openTasksMatching(text: String): List<TaskInfo>
     /** Every open task, for matching a title by sound and for naming the nearest ones. */
     suspend fun openTasks(): List<TaskInfo>
@@ -87,6 +89,7 @@ class TasksDoorLogic(
             TasksCatalogue.LIST -> list(args)
             TasksCatalogue.COMPLETE -> complete(args)
             TasksCatalogue.LISTS -> lists()
+            TasksCatalogue.DONE -> done(args)
             else -> Outcome.Failed("4Tasks has no code for “$functionId”.")
         }
     } catch (e: BadArgument) {
@@ -217,6 +220,16 @@ class TasksDoorLogic(
         } else {
             pickByTitle(title!!)
         }
+        return complete(target)
+    }
+
+    /** A press on a card's row: exactly that task, never by its title. */
+    private suspend fun done(a: JSONObject): Outcome {
+        val id = a.getString(TasksCatalogue.DONE_TASK)
+        return complete(port.taskByPermanentId(id) ?: throw BadArgument("There is no task with id $id."))
+    }
+
+    private suspend fun complete(target: TaskInfo): Outcome {
         if (target.completed) return Outcome.Ok(JSONObject().put("summary", "“${target.title}” was already done.").toString())
 
         val done = port.complete(target.id)

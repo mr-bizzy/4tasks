@@ -110,8 +110,8 @@ class TasksCatalogueTest {
     @Test fun `cards and their state are always offered, and no model or person is shown them`() {
         assertFalse(functions.any { uk.mr_biz.fourlink.Plumbing.isPlumbing(it.id) })
         val all = TasksCatalogue.OFFERED
-        assertEquals(functions.map { it.id } + listOf("cards.list", "cards.get", "state.get", "state.subscribe"), all.functions.map { it.id })
-        assertTrue(all.functions.drop(functions.size).all { it.effect == Effect.READ })
+        assertEquals(functions.map { it.id } + listOf("cards.list", "cards.get", "state.get", "state.subscribe", "tasks.done"), all.functions.map { it.id })
+        assertEquals(listOf("tasks.done"), all.functions.drop(functions.size).filter { it.effect != Effect.READ }.map { it.id })
         assertEquals(TasksCatalogue.CATALOGUE, uk.mr_biz.fourlink.Plumbing.forModel(all))
         assertTrue(Catalogue.parse(all.toJson())!!.dropped.isEmpty())
     }
