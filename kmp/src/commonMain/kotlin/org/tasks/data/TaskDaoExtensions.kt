@@ -7,10 +7,17 @@ import org.tasks.data.entity.Task
 import org.tasks.data.sql.Field
 import org.tasks.data.sql.Query
 import org.tasks.filters.Filter
+import org.tasks.preferences.OpenTasksQueryPreferences
 import org.tasks.preferences.QueryPreferences
 
 suspend fun TaskDao.fetchTasks(preferences: QueryPreferences, filter: Filter): List<TaskContainer> =
     fetchTasks(TaskListQuery.getQuery(preferences, filter))
+
+/** The tasks still to do in [filter], in its order. Some filters are their own query, which [preferences] do not reach, so the rule is said again here. */
+suspend fun TaskDao.fetchOpenTasks(preferences: OpenTasksQueryPreferences, filter: Filter): List<Task> =
+    fetchTasks(preferences, filter)
+        .map(TaskContainer::task)
+        .filter { !it.isCompleted && !it.isDeleted }
 
 suspend fun TaskDao.setCollapsed(preferences: QueryPreferences, filter: Filter, collapsed: Boolean) {
     fetchTasks(preferences, filter)

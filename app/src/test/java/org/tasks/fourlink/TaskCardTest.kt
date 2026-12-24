@@ -10,6 +10,7 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.Filter
 import org.tasks.data.entity.TagData
+import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CustomFilter
 import org.tasks.filters.MyTasksFilter
@@ -209,5 +210,22 @@ class TaskCardTest {
             assertTrue(drops.toString(), drops.isEmpty())
             assertTrue(c.sections.single().rows.single().values.let { v -> v.size <= Cards.MAX_VALUES && v.all { it.length <= Cards.VALUE_MAX } })
         }
+    }
+
+    @Test fun `a task that starts later is on the card by its due date, and counted`() {
+        val start = day(2026, 12, 30)
+        fun task(title: String, due: Long) = Task(title = title, dueDate = due, hideUntil = start, remoteId = title)
+        val tasks = listOf(
+            task("overdue", day(2026, 12, 1)), task("today", day(2026, 12, 23)), task("upcoming", day(2027, 1, 3)), task("none", 0),
+            Task(title = "ordinary", remoteId = "ordinary"),
+        )
+        val c = TaskCard.build("L", tasks.map { TaskCard.itemOf(it, 0) }, now, true, Locale.UK)
+        assertEquals(
+            listOf("Overdue" to listOf("overdue"), "Today" to listOf("today"), "Upcoming" to listOf("upcoming"), "No date" to listOf("none", "ordinary")),
+            c.sections.map { s -> s.title to s.rows.map { it.name } },
+        )
+        assertEquals("5 tasks, 1 overdue", c.status)
+        assertEquals("the start date is nowhere on the row", listOf(listOf("Tue 1 Dec"), listOf("Today"), listOf("3 Jan 2027"), emptyList(), emptyList()),
+            c.sections.flatMap { s -> s.rows.map { it.values } })
     }
 }

@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.tasks.broadcast.ComposeRefreshBroadcaster
-import org.tasks.data.TaskListQuery
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.Database
+import org.tasks.data.fetchOpenTasks
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterListItem
@@ -143,16 +143,11 @@ class TaskCards @Inject constructor(
         val query = OpenTasksQueryPreferences(sort)
         subtasksHelper.applySubtasksToWidgetFilter(filter, query)
         val now = now()
-        val nowMillis = now.toInstant().toEpochMilli()
         val openSubtasks = taskDao.openSubtasks().associate { it.task to it.count }
         return TaskCard.build(
             title = filter.title,
-            // Some filters are their own query, which the preferences do not reach, so the rule is said again here.
-            items = taskDao.fetchTasks(TaskListQuery.getQuery(query, filter))
-                .map { it.task }
-                .filter { !it.isCompleted && !it.isDeleted && it.hideUntil <= nowMillis }
-                // A row that is itself a subtask says its own too: pressing it does the same (PM, 2026-12-25).
-                .map { TaskCard.Item(it.title, it.dueDate, it.remoteId, openSubtasks[it.id] ?: 0) },
+            // A row that is itself a subtask says its own too: pressing it does the same (PM, 2026-12-25).
+            items = taskDao.fetchOpenTasks(query, filter).map { TaskCard.itemOf(it, openSubtasks[it.id] ?: 0) },
             now = now,
             is24Hour = context.is24HourFormat,
             locale = Locale.getDefault(),

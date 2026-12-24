@@ -1,6 +1,6 @@
 [versions]
-versionCode = "151255" # increment by 2; keep Tasks.org's numbering, its upgrade steps compare against it
-versionName = "0.1.26"
+versionCode = "151257" # increment by 2; keep Tasks.org's numbering, its upgrade steps compare against it
+versionName = "0.1.27"
 applicationId = "uk.mr_biz.fourtasks"
 agp = "9.4.0"
 android-compileSdk = "37"

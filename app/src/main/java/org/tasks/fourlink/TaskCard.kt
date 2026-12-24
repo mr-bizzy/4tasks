@@ -32,6 +32,9 @@ object TaskCard {
      */
     data class Item(val title: String?, val due: Long, val id: String?, val openSubtasks: Int = 0)
 
+    /** A start date is not the card's to say: a task that starts later is shown by when it is due, like any other. */
+    fun itemOf(task: Task, openSubtasks: Int) = Item(task.title, task.dueDate, task.remoteId, openSubtasks)
+
     /** Pressing a row completes its task (4Link 16b; owner, 2026-12-24: "go please"). */
     val PRESS = Cards.Press(TasksCatalogue.DONE, TasksCatalogue.DONE_TASK, "Complete")
 
