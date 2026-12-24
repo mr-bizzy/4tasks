@@ -28,9 +28,9 @@ object TaskCard {
     /**
      * What a card may know of a task. [due] as the database has it: 0 for none, and seconds set when it has a time. [id] is
      * the task's own permanent id, which a backup keeps, not its row number: a page left open over a restore must not
-     * complete whatever has that number now.
+     * complete whatever has that number now. [openSubtasks] is how many tasks a press completes besides this one.
      */
-    data class Item(val title: String?, val due: Long, val id: String?)
+    data class Item(val title: String?, val due: Long, val id: String?, val openSubtasks: Int = 0)
 
     /** Pressing a row completes its task (4Link 16b; owner, 2026-12-24: "go please"). */
     val PRESS = Cards.Press(TasksCatalogue.DONE, TasksCatalogue.DONE_TASK, "Complete")
@@ -123,12 +123,19 @@ object TaskCard {
                     title = section.title,
                     headline = if (all.size > Cards.MAX_ROWS) "${Cards.MAX_ROWS} of ${all.size}" else null,
                     rows = all.take(Cards.MAX_ROWS).map {
-                        Cards.Row(name(it.title), listOfNotNull(dueText(it.due, now, is24Hour, locale)), band = section.band, id = it.id?.takeUnless(Task::isUuidEmpty))
+                        Cards.Row(name(it.title), listOfNotNull(dueText(it.due, now, is24Hour, locale), subtasks(it.openSubtasks)), band = section.band, id = it.id?.takeUnless(Task::isUuidEmpty))
                     },
                 )
             },
             press = PRESS,
         )
+    }
+
+    /** Said on the row because one press completes them all with it (owner, 2026-12-24). */
+    private fun subtasks(open: Int): String? = when (open) {
+        0 -> null
+        1 -> "1 subtask"
+        else -> "$open subtasks"
     }
 
     private fun status(tasks: Int, overdue: Int): String = when (tasks) {

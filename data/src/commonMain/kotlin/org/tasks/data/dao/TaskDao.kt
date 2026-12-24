@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
+import org.tasks.data.OpenSubtasks
 import org.tasks.data.TaskContainer
 import org.tasks.data.UUIDHelper
 import org.tasks.data.db.Database
@@ -177,6 +178,30 @@ SELECT task
 FROM recursive_tasks
     """)
     abstract suspend fun getChildren(ids: List<Long>): List<Long>
+
+    /**
+     * Every task that has open ones inside it, with how many: what TaskCompleter completes along with it. So a subtask that
+     * is hidden until later counts, one under a finished subtask counts, and one that is read only does not.
+     */
+    @Query("""
+WITH RECURSIVE inside (task, subtask) AS (
+    SELECT parent, _id
+    FROM tasks
+    WHERE parent > 0
+    AND deleted = 0
+    UNION
+    SELECT inside.task, tasks._id
+    FROM tasks
+             INNER JOIN inside ON inside.subtask = tasks.parent
+    WHERE tasks.deleted = 0)
+SELECT inside.task AS task, COUNT(*) AS count
+FROM inside
+         INNER JOIN tasks ON tasks._id = inside.subtask
+WHERE tasks.completed = 0
+AND tasks.read_only = 0
+GROUP BY inside.task
+    """)
+    abstract suspend fun openSubtasks(): List<OpenSubtasks>
 
     @Query("""
 WITH RECURSIVE recursive_tasks (task, parent) AS (

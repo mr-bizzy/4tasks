@@ -116,7 +116,7 @@ class TaskCardTest {
     private fun worst() = TaskCard.build(
         "字".repeat(80),
         (1..99).flatMap { i ->
-            listOf(at(2026, 9, 30, 12, 45), at(2026, 12, 23, 22, 45), at(2027, 9, 30, 12, 45), 0L).map { TaskCard.Item("字".repeat(70) + i, it, "9".repeat(100)) }
+            listOf(at(2026, 9, 30, 12, 45), at(2026, 12, 23, 22, 45), at(2027, 9, 30, 12, 45), 0L).map { TaskCard.Item("字".repeat(70) + i, it, "9".repeat(100), 1_000) }
         },
         now, false, Locale.UK,
     )
@@ -186,6 +186,28 @@ class TaskCardTest {
         for (none in listOf(null, "", "0")) {
             val c = TaskCard.build("L", listOf(TaskCard.Item("old", 0, none)), now, true, Locale.UK)
             assertNull(c.sections.single().rows.single().id)
+        }
+    }
+
+    private fun row(due: Long, openSubtasks: Int) =
+        TaskCard.build("L", listOf(TaskCard.Item("Parent", due, "1", openSubtasks)), now, true, Locale.UK).sections.single().rows.single()
+
+    @Test fun `a row says how many open subtasks a press completes with it`() {
+        val dated = at(2026, 12, 23, 18, 0)
+        assertEquals(listOf("Today 18:00", "1 subtask"), row(dated, 1).values)
+        assertEquals(listOf("Today 18:00", "2 subtasks"), row(dated, 2).values)
+        assertEquals(listOf("2 subtasks"), row(0, 2).values)
+        assertEquals("without any it is the row it was", listOf("Today 18:00"), row(dated, 0).values)
+        assertEquals(emptyList<String>(), row(0, 0).values)
+    }
+
+    @Test fun `the values keep to the library's limits`() {
+        for (due in listOf(0L, at(2027, 9, 30, 12, 45))) {
+            val c = TaskCard.build("L", listOf(TaskCard.Item("P", due, "1", Int.MAX_VALUE)), now, false, Locale.UK)
+            val drops = mutableListOf<String>()
+            assertEquals(c, Cards.parse(Cards.toText(c, drops::add), drops::add))
+            assertTrue(drops.toString(), drops.isEmpty())
+            assertTrue(c.sections.single().rows.single().values.let { v -> v.size <= Cards.MAX_VALUES && v.all { it.length <= Cards.VALUE_MAX } })
         }
     }
 }
